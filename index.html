@@ -248,6 +248,9 @@ function blend(p,raw,err,at){
       W.days.push({t:noon.t,min:Math.min(...v),max:Math.max(...v),k:mm>1?(l.find(x=>/rain|storm|snow|drizzle/.test(x.k))||noon).k:noon.k,pop:null,mm});
     }
   }
+  /* the high and low come from one source, the temperature now from several: keep today's range around it */
+  const td=W.days.find(x=>dayKey(x.t,tz)===dayKey(at,tz));
+  if(td&&N.temp!==null){td.max=Math.max(td.max,N.temp);td.min=Math.min(td.min,N.temp)}
   const q=nasa?.properties?.parameter,M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   if(q?.T2M&&q.T2M.JAN>-900)W.clim={T:M.map(k=>q.T2M[k]),P:M.map((k,i)=>Math.max(0,q.PRECTOTCORR[k])*[31,28.25,31,30,31,30,31,31,30,31,30,31][i]),range:(nasa.header?.range||'').match(/\d{4}/g)};
   return W;

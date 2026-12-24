@@ -6,9 +6,9 @@ window.HillReal = {
     const T = await import('https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js');
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
     let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const Q = phone ? { dpr: 1.5, grass: 52000, shadow: 1024, steps: 28, cloud: .42 } : { dpr: 1.75, grass: 120000, shadow: 2048, steps: 38, cloud: .5 };
+    const Q = phone ? { dpr: 1.5, grass: 52000, shadow: 1536, steps: 28, cloud: .42 } : { dpr: 1.75, grass: 120000, shadow: 2048, steps: 38, cloud: .5 };
 
-    const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const gl = new T.WebGLRenderer({ canvas, context: canvas.getContext('webgl2', { alpha: false, antialias: true, stencil: false, powerPreference: 'high-performance' }) /* no see-through canvas: soft leaf edges must not show the page behind */ });
     gl.toneMapping = T.ACESFilmicToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = false;
     const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
 
@@ -50,7 +50,7 @@ window.HillReal = {
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(.72,.95,1.2),uNight*.72);\n#include <lights_physical_fragment>'); for (const [k, v] of vert) s.vertexShader = s.vertexShader.replace(k, v); for (const [k, v] of frag) s.fragmentShader = s.fragmentShader.replace(k, v); }; return m; };
 
     const scene = new T.Scene(); scene.fog = new T.FogExp2(0xffffff, .002);
-    const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -12, near: 1, far: 90 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.radius = 3; sun.target.position.set(0, 9, 0); scene.add(sun, sun.target);
+    const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -12, near: 1, far: 90 }); sun.shadow.bias = -.0009; sun.shadow.normalBias = .03; sun.shadow.radius = 2.2; sun.target.position.set(0, 9, 0); scene.add(sun, sun.target);
 
     /* ground */
     const groundM = patch(new T.MeshStandardMaterial({ map: groundC, normalMap: groundN, roughness: .95, normalScale: new T.Vector2(1.2, 1.2) }),
@@ -78,7 +78,7 @@ window.HillReal = {
     const sway = `vec3 swayAt(vec3 p){ float hh=clamp((p.y-6.2)/10.,0.,1.2),w=uWind.z; float g=texture2D(uNoise,vec2(uTime*.021*(1.+w),.31)).r; float lean=hh*hh*(w*.42+w*(g-.45)*1.1);
       vec3 o=vec3(uWind.x,0.,uWind.y)*lean; float ph=dot(p,vec3(.55,.35,.6)); float r=length(p.xz)*.14*hh; o+=vec3(sin(uTime*1.7+ph),.5*sin(uTime*2.1+ph*1.3),cos(uTime*1.4+ph*.9))*r*(.05+w*.32); o.y-=lean*lean*.12; return o; }`;
     const P = [], N = [], UV = [], I = [], LP = [], LN = [], LU = [], LC = [], LI = [], up = new T.Vector3(0, 1, 0), v3 = (x, y, z) => new T.Vector3(x, y, z), q4 = (ax, a) => new T.Quaternion().setFromAxisAngle(ax, a);
-    const LV = [{ len: 5.3, sec: 16, seg: 14, kids: 9, from: .36, ang: .98, gn: .035, taper: .62 }, { len: 4.1, sec: 9, seg: 7, kids: 6, from: .22, ang: .82, gn: .13, taper: .66 }, { len: 2.3, sec: 6, seg: 5, kids: 4, from: .16, ang: .7, gn: .17, taper: .7 }, { len: 1.05, sec: 4, seg: 3, kids: 0, from: .1, ang: .6, gn: .16, taper: .9 }], twigs = [];
+    const LV = [{ len: 5.0, sec: 18, seg: 16, kids: 10, from: .33, ang: 1.0, gn: .045, taper: .66 }, { len: 4.2, sec: 11, seg: 8, kids: 7, from: .24, ang: .86, gn: .15, taper: .70 }, { len: 2.15, sec: 7, seg: 5, kids: 5, from: .2, ang: .78, gn: .2, taper: .74 }, { len: .95, sec: 4, seg: 3, kids: 0, from: .1, ang: .66, gn: .2, taper: .9 }], twigs = [];
     const grow = (o, q, len, rad, lv) => {
       const c = LV[lv], base = P.length / 3, S = [], rep = Math.max(1, Math.round(rad * 5)); let pos = o.clone(), rot = q.clone(), along = 0;
       for (let i = 0; i <= c.sec; i++) {
@@ -89,38 +89,45 @@ window.HillReal = {
         const cur = up.clone().applyQuaternion(rot), pull = lv === 0 ? .03 : lv === 1 ? .045 : .02; const ax = cur.clone().cross(up); if (ax.lengthSq() > 1e-4) rot.premultiply(q4(ax.normalize(), pull * (lv === 1 && f > .5 ? 1.4 : 1)));
       }
       const W = c.seg + 1; for (let i = 0; i < c.sec; i++) for (let j = 0; j < c.seg; j++) { const a = base + i * W + j; I.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
-      const end = S[S.length - 1]; if (lv < 3) grow(end.p, end.q, LV[lv + 1].len * (lv === 0 ? 1 : .9), end.r, lv + 1); else twigs.push(S);
+      const end = S[S.length - 1]; if (lv < 3) grow(end.p, end.q, LV[lv + 1].len * (lv === 0 ? .6 : .9), end.r, lv + 1); else twigs.push(S);
       if (lv === 2) twigs.push(S.slice(2));
       const off = rnd() * 6.28; for (let i = 0; i < c.kids; i++) { const t = c.from + (1 - c.from) * ((i + rnd() * .9) / c.kids) * .97, s = S[Math.min(c.sec, Math.floor(t * c.sec))], n = S[Math.min(c.sec, Math.floor(t * c.sec) + 1)], k = LV[lv + 1], p = s.p.clone().lerp(n.p, t * c.sec % 1);
-        grow(p, s.q.clone().multiply(q4(up, off + i * 2.399 + (rnd() - .5) * .5)).multiply(q4(v3(1, 0, 0), k.ang * 0 + c.ang * (1.12 - .42 * t) + (rnd() - .5) * .22)), k.len * (lv === 0 ? 1.12 - .5 * Math.max(0, t - .45) : .75 + rnd() * .5), Math.min(s.r * .72, rad * (lv === 0 ? .36 : .5)) * (.8 + rnd() * .3), lv + 1); }
+        grow(p, s.q.clone().multiply(q4(up, off + i * 2.399 + (rnd() - .5) * .5)).multiply(q4(v3(1, 0, 0), k.ang * 0 + c.ang * (1.12 - .42 * t) + (rnd() - .5) * .22)), k.len * (lv === 0 ? (1.14 - .55 * Math.max(0, t - .45)) * (.78 + rnd() * .4) : .7 + rnd() * .6), Math.min(s.r * .72, rad * (lv === 0 ? .34 : .5)) * (.75 + rnd() * .35), lv + 1); }
     };
-    grow(v3(0, -.25, 0), new T.Quaternion().multiply(q4(v3(0, 0, 1), -.035)), LV[0].len, .4, 0);
+    seed = 3; /* which tree grows */
+    grow(v3(0, -.25, 0), new T.Quaternion().multiply(q4(v3(0, 0, 1), -.035)), LV[0].len, .45, 0);
     const mid = v3(0, 6.6, 0), size = v3(5.2, 4.4, 5.2);
-    for (const S of twigs) for (let i = 0; i < 9; i++) {
-      const s = S[Math.min(S.length - 1, Math.floor((.12 + .88 * rnd()) * S.length))], q = s.q.clone().multiply(q4(up, i * 2.4 + rnd())).multiply(q4(v3(1, 0, 0), .35 + rnd() * .8)), L = .5 + rnd() * .46;
-      const rel = s.p.clone().sub(mid).divide(size), ao = .34 + .66 * ss(.2, 1.02, rel.length()) * (.72 + .28 * ss(-1, .6, rel.y)), hue = rnd();
-      for (const turn of [0, Math.PI / 2]) { const b = LP.length / 3; [[-.5, 1, 0, 1], [-.5, 0, 0, 0], [.5, 0, 1, 0], [.5, 1, 1, 1]].forEach(([x, y, uu, vv]) => { const p = v3(x * L, y * L, 0).applyQuaternion(q4(up, turn)).applyQuaternion(q).add(s.p), n = p.clone().sub(mid).divide(size).normalize().multiplyScalar(1.1).add(v3(0, .35, 0)).add(v3(0, 0, 1).applyQuaternion(q4(up, turn)).applyQuaternion(q).multiplyScalar(.45)).normalize(); LP.push(p.x, p.y, p.z); LN.push(n.x, n.y, n.z); LU.push(uu, vv); LC.push(ao, hue, vv); }); LI.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-    }
+    /* Every twig carries small leafy branchlets. Light treats each bough as its own rounded mass, so the crown gets lit tops and deep gaps. */
+    for (const S of twigs) { const heart = S[0].p.clone().lerp(S[S.length - 1].p, .4).add(v3(0, -.35, 0));
+      for (let i = 0, n = phone ? 11 : 16; i < n; i++) {
+        const s = S[Math.min(S.length - 1, Math.floor((.1 + .9 * rnd()) * S.length))], q = s.q.clone().multiply(q4(up, i * 2.4 + rnd() * 1.2)).multiply(q4(v3(1, 0, 0), .3 + rnd() * .95)).multiply(q4(up, rnd() * 6.28)), L = (phone ? .70 : .60) * (.7 + rnd() * .6), tile = Math.floor(rnd() * 4), flip = rnd() > .5;
+        const rel = s.p.clone().sub(mid).divide(size), ao = .34 + .66 * ss(.2, .95, rel.length()) * (.62 + .38 * ss(-.9, .7, rel.y)), hue = rnd(), b = LP.length / 3, curl = (rnd() - .3) * .3;
+        for (const [x, y] of [[-.5, 0], [.5, 0], [-.5, .5], [.5, .5], [-.5, 1], [.5, 1]]) {
+          const p = v3(x * L, y * L, (y * y * curl + Math.abs(x) * .16) * L).applyQuaternion(q).add(s.p), face = v3(x * .5, 0, 1).applyQuaternion(q); if (face.dot(p.clone().sub(mid)) < 0) face.negate();
+          const nn = p.clone().sub(heart).normalize().multiplyScalar(.85).add(p.clone().sub(mid).divide(size).multiplyScalar(.75)).add(face.multiplyScalar(.55)).add(v3(0, .22, 0)).normalize();
+          LP.push(p.x, p.y, p.z); LN.push(nn.x, nn.y, nn.z); LU.push(((flip ? -x : x) * .985 + .5 + tile % 2) / 2, (y * .985 + .006 + (tile >> 1)) / 2); LC.push(ao, hue, y); }
+        LI.push(b, b + 1, b + 3, b, b + 3, b + 2, b + 2, b + 3, b + 5, b + 2, b + 5, b + 4);
+      } }
     const geo = (p, n, uv, i, c) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); if (c) g.setAttribute('aL', new T.Float32BufferAttribute(c, 3)); g.setIndex(i.length > 65535 * 3 || p.length / 3 > 65535 ? new T.Uint32BufferAttribute(i, 1) : new T.Uint16BufferAttribute(i, 1)); return g; };
     const top0 = H(0, 0), treeV = [['#include <common>', '#include <common>\nvarying vec3 vW;\n' + sway], ['#include <begin_vertex>', '#include <begin_vertex>\nvec3 wp=(modelMatrix*vec4(position,1.)).xyz; vW=wp; transformed+=swayAt(wp);']];
     const barkM = patch(new T.MeshStandardMaterial({ map: barkC, normalMap: barkN, normalScale: new T.Vector2(1.5, 1.5), roughness: .93 }), treeV, [['#include <common>', '#include <common>\nvarying vec3 vW;float gS;'],
-      ['#include <map_fragment>', '#include <map_fragment>\nfloat nn=texture2D(uNoise,vW.xz*.3+vW.y*.17).r; diffuseColor.rgb*=mix(vec3(1.25,1.16,1.02),vec3(1.2,1.26,.98),smoothstep(8.5,6.3,vW.y)*nn)*(1.-.5*uWet)*mix(.7,1.,smoothstep(6.1,6.7,vW.y));'],
+      ['#include <map_fragment>', '#include <map_fragment>\nfloat nn=texture2D(uNoise,vW.xz*.3+vW.y*.17).r; diffuseColor.rgb*=mix(vec3(1.85,1.45,1.05),vec3(1.65,1.45,.95),smoothstep(8.5,6.3,vW.y)*nn)*(1.-.5*uWet)*mix(.7,1.,smoothstep(6.1,6.7,vW.y));'],
       ['#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.55,uWet);'],
       ['#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec3 wN=inverseTransformDirection(normal,viewMatrix); gS=smoothstep(.25,.6,wN.y*.9+.18*wN.x+(nn-.5)*.5)*uSnow; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.87,.93),clamp(gS*1.3,0.,1.));']]);
     const bark = new T.Mesh(geo(P, N, UV, I), barkM);
-    const leafM = patch(new T.MeshStandardMaterial({ map: leafC, alphaTest: .42, side: T.DoubleSide, roughness: .62, alphaToCoverage: false }),
+    const leafM = patch(new T.MeshStandardMaterial({ map: leafC, alphaTest: .42, side: T.DoubleSide, roughness: .8, alphaToCoverage: true }),
       [['#include <common>', '#include <common>\nvarying vec3 vW,vL;attribute vec3 aL;\n' + sway], ['#include <begin_vertex>', '#include <begin_vertex>\nvec3 wp=(modelMatrix*vec4(position,1.)).xyz; vW=wp; vL=aL; transformed+=swayAt(wp); float fl=aL.z*(.012+uWind.z*.11); transformed+=vec3(sin(uTime*5.1+wp.x*9.+aL.y*20.),cos(uTime*6.3+wp.z*8.),sin(uTime*4.4+wp.y*9.+aL.y*9.))*fl;']],
       [['#include <common>', '#include <common>\nvarying vec3 vW,vL;'],
-        ['#include <map_fragment>', '#include <map_fragment>\nvec3 lt=mix(vec3(.50,.60,.30),vec3(.80,.78,.36),vL.y*vL.y); diffuseColor.rgb*=lt*(.35+.65*vL.x)*(1.-.25*uWet);'],
-        ['#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.68,.52,uWet);'],
+        ['#include <map_fragment>', 'diffuseColor*=texture2D(map,vMapUv,-1.2);\nvec3 lt=mix(vec3(1.22,1.28,.80),vec3(1.85,1.62,.84),vL.y*vL.y); float pat=texture2D(uNoise,vW.xz*.07+vW.y*.05).b; diffuseColor.rgb*=lt*(.75+.45*pat)*(.46+.54*vL.x)*(1.-.25*uWet); if(!gl_FrontFacing)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.02,1.12,.92),.35);'],
+        ['#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.82,.5,uWet);'],
         ['#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal); vec3 wN=inverseTransformDirection(normal,viewMatrix); float sn=smoothstep(.38,.72,wN.y*.75+vL.x*.35+(texture2D(uNoise,vW.xz*.55+vW.y*.4).r-.5)*.8)*uSnow; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.94),clamp(sn*1.25,0.,1.));'],
-        ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nfloat thru=pow(clamp(dot(normalize(vViewPosition),-uSunV),0.,1.),3.)*.9+.22*clamp(dot(-normal,uSunV),0.,1.); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.08,.36)*uSunC*thru*.72*vL.x*vL.x*(1.-uSnow*.7); reflectedLight.indirectDiffuse*=.45+.75*vL.x; reflectedLight.indirectSpecular*=.2; reflectedLight.directSpecular*=.5;']]);
+        ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nfloat edge=vL.x*vL.x*vL.x; float thru=pow(clamp(dot(normalize(vViewPosition),-uSunV),0.,1.),3.)*.8+.16*clamp(dot(-normal,uSunV),0.,1.); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.15,1.12,.42)*uSunC*thru*.62*edge*(1.-uSnow*.7); reflectedLight.indirectDiffuse*=(.48+.95*vL.x)*vec3(1.10,1.04,.86); reflectedLight.indirectSpecular*=.12+.1*uWet; reflectedLight.directSpecular*=.10+.25*uWet;']]);
     const leaves = new T.Mesh(geo(LP, LN, LU, LI, LC), leafM), treeG = new T.Group(); treeG.add(bark, leaves); treeG.position.y = top0; treeG.scale.setScalar(phone ? .79 : 1); scene.add(treeG);
     for (const m of [bark, leaves]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }
 
     const farTrees = (() => {
       const shot = new T.WebGLRenderTarget(256, 256, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 4 }), s = new T.Scene(), eye = new T.OrthographicCamera(-6, 6, 11.7, -.3, .1, 60), old = new T.Color(), oa = gl.getClearAlpha(); eye.position.set(0, 0, 30);
-      const lm = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { map: { value: leafC } }, vertexShader: 'attribute vec3 aL;varying vec2 vU;varying vec3 vL,vN;void main(){vU=uv;vL=aL;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D map;varying vec2 vU;varying vec3 vL,vN;void main(){vec4 c=texture2D(map,vU);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*mix(vec3(.50,.60,.30),vec3(.80,.78,.36),vL.y*vL.y)*(.3+.7*vL.x)*(.5+.75*clamp(vN.y*.6+.4,0.,1.)),1.);}' });
+      const lm = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { map: { value: leafC } }, vertexShader: 'attribute vec3 aL;varying vec2 vU;varying vec3 vL,vN;void main(){vU=uv;vL=aL;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D map;varying vec2 vU;varying vec3 vL,vN;void main(){vec4 c=texture2D(map,vU);if(c.a<.3)discard;gl_FragColor=vec4(c.rgb*mix(vec3(.80,.92,.60),vec3(1.25,1.15,.66),vL.y*vL.y)*(.3+.7*vL.x)*(.6+.8*clamp(vN.y*.6+.4,0.,1.)),1.);}' });
       s.add(new T.Mesh(leaves.geometry, lm), new T.Mesh(bark.geometry, new T.MeshBasicMaterial({ map: barkC, color: 0x9a9080 }))); for (const o of s.children) o.frustumCulled = false;
       gl.getClearColor(old); gl.setClearColor(0x2c3a18, 0); gl.setRenderTarget(shot); gl.clear(); gl.render(s, eye); gl.setRenderTarget(null); gl.setClearColor(old, oa);
       const at = [], put = (x, z, h, wide) => at.push([x, H(x, z) - h * (wide > 1.3 ? .34 : .05), z, h, wide * (rnd() > .5 ? 1 : -1)]);
