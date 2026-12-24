@@ -3,7 +3,8 @@
    Ground, bark and snow materials: Poly Haven (CC0). Oak leaves: EZ-Tree by Dan Greenheck (MIT). */
 window.HillReal = {
   async create(canvas, tex, phone) {
-    const T = await import('https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js');
+    /* the library beside this page; its public address only if that copy is missing */
+    const T = await import(tex.three || new URL('lib/three.module.min.js', document.baseURI).href).catch(() => import('https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js'));
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
     let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const Q = phone ? { dpr: 1.5, grass: 52000, shadow: 1536, steps: 28, cloud: .42 } : { dpr: 1.75, grass: 120000, shadow: 2048, steps: 38, cloud: .5 };
@@ -19,27 +20,36 @@ window.HillReal = {
     };
     const [groundC, groundN, mudC, barkC, barkN, snowN, leafC] = await Promise.all([load('ground_c', 1), load('ground_n'), load('mud_c', 1), load('bark_c', 1), load('bark_n'), load('snow_n'), load('leaf', 1, false)]);
 
+    /* what takes long to work out is kept in the browser between visits */
+    const VER = 'noise-1', base = await new Promise(ok => { try { const q = indexedDB.open('hill-weather', 1); q.onupgradeneeded = () => q.result.createObjectStore('made'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(() => ok(null), 800); } catch (e) { ok(null); } });
+    const made = await new Promise(ok => { if (!base) return ok(null); try { const q = base.transaction('made').objectStore('made').get(VER); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+    const keepMade = made ? null : {};
+
     /* ---------- noise ---------- */
     const lat = new Float32Array(4096).map(rnd), h2 = (x, y) => lat[((x * 73856093) ^ (y * 19349663)) & 4095];
     const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return mix(mix(h2(i, j), h2(i + 1, j), u), mix(h2(i, j + 1), h2(i + 1, j + 1), u), v); };
     const fbm = (x, y, o = 4) => { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i++) { s += a * vn(x, y); n += a; x = x * 2.03 + 17; y = y * 2.03 + 9; a *= .5; } return s / n; };
     const noise2 = (() => { // tiling, 4 different fields
-      const N = 256, d = new Uint8Array(N * N * 4), wr = (x, y, p, s) => h2((((x % p) + p) % p) + s * 91, (((y % p) + p) % p) + s * 37);
+      const N = 256, d = made?.two || new Uint8Array(N * N * 4), wr = (x, y, p, s) => h2((((x % p) + p) % p) + s * 91, (((y % p) + p) % p) + s * 37);
       const f = (x, y, p, s) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return mix(mix(wr(i, j, p, s), wr(i + 1, j, p, s), u), mix(wr(i, j + 1, p, s), wr(i + 1, j + 1, p, s), u), v); };
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let c = 0; c < 4; c++) { let s = 0, a = .5, n = 0; for (let o = 0, p = 6; o < 5; o++, p *= 2) { s += a * f(x / N * p, y / N * p, p, c * 7 + o); n += a; a *= .55; } d[(y * N + x) * 4 + c] = clamp((s / n - .5) * 1.9 + .5) * 255; }
+      if (!made) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let c = 0; c < 4; c++) { let s = 0, a = .5, n = 0; for (let o = 0, p = 6; o < 5; o++, p *= 2) { s += a * f(x / N * p, y / N * p, p, c * 7 + o); n += a; a *= .55; } d[(y * N + x) * 4 + c] = clamp((s / n - .5) * 1.9 + .5) * 255; }
+      if (keepMade) keepMade.two = d;
       const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
     })();
     const noise3 = (() => { // red: billows, green: fine cells
-      const N = 48, d = new Uint8Array(N * N * N * 2), pts = {};
+      const N = 48, d = made?.three || new Uint8Array(N * N * N * 2), pts = {};
       const h3 = (x, y, z, s) => lat[(Math.imul(x + 11 * s, 73856093) ^ Math.imul(y + 5 * s, 19349663) ^ Math.imul(z + 3 * s, 83492791)) >>> 7 & 4095], w = (a, p) => ((a % p) + p) % p;
       const val = (x, y, z, p, s) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); let u = x - i, v = y - j, q = z - k; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); q = q * q * (3 - 2 * q); const g = (a, b, c) => h3(w(i + a, p), w(j + b, p), w(k + c, p), s); return mix(mix(mix(g(0, 0, 0), g(1, 0, 0), u), mix(g(0, 1, 0), g(1, 1, 0), u), v), mix(mix(g(0, 0, 1), g(1, 0, 1), u), mix(g(0, 1, 1), g(1, 1, 1), u), v), q); };
       const cell = (p, s) => pts[p + '_' + s] ||= new Float32Array(p * p * p * 3).map(rnd);
       const wor = (x, y, z, p, s) => { const c = cell(p, s), i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); let m = 9; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let e = -1; e < 2; e++) { const o = (w(i + a, p) + p * (w(j + b, p) + p * w(k + e, p))) * 3, dx = i + a + c[o] - x, dy = j + b + c[o + 1] - y, dz = k + e + c[o + 2] - z, r = dx * dx + dy * dy + dz * dz; if (r < m) m = r; } return 1 - Math.min(1, Math.sqrt(m)); };
-      let n = 0; for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x / N, Y = y / N, Z = z / N;
+      let n = 0; if (!made) for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x / N, Y = y / N, Z = z / N;
         const v = val(X * 4, Y * 4, Z * 4, 4, 1) * .55 + val(X * 8, Y * 8, Z * 8, 8, 2) * .29 + val(X * 16, Y * 16, Z * 16, 16, 3) * .16, a = wor(X * 4, Y * 4, Z * 4, 4, 1), b = wor(X * 8, Y * 8, Z * 8, 8, 2);
         d[n++] = clamp(v * .62 + (a * .62 + b * .38) * .5 - .06) * 255; d[n++] = clamp(b * .65 + wor(X * 12, Y * 12, Z * 12, 12, 3) * .35) * 255; }
+      if (keepMade) keepMade.three = d;
       const t = new T.Data3DTexture(d, N, N, N); t.format = T.RGFormat; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
     })();
+
+    seed = 41; if (keepMade && base) try { const st = base.transaction('made', 'readwrite').objectStore('made'); st.clear(); st.put(keepMade, VER); } catch (e) {}
 
     /* ---------- the shape of the land ---------- */
     const H = (x, z) => { const r = Math.hypot(x, z), near = ss(1, 6, r); return 6.2 * Math.exp(-(x * x / 338 + z * z / 722)) + near * ((fbm(x * .13 + 40, z * .13 + 20, 3) - .5) * .75 + (fbm(x * .6, z * .6, 2) - .5) * .11) + ss(80, 230, r) * (1 + 16 * fbm(x * .011 + 5, z * .011 + 3, 4)) + ss(230, 400, r) * 26 * fbm(x * .008 + 31, z * .008 + 13, 3); };

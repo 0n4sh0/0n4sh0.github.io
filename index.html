@@ -5,7 +5,16 @@
 <title>Hill weather</title>
 <meta name="claude:search" content="A cartoon weather app. One tree on one hill, as a cartoon or as a realistic 3D scene, changes with the real sky: sun, cloud, mist, rain, storm, snow, wind, day and night. Search a city to see the current weather, the next 24 hours, 7 days, air quality and the climate normals, compared across several open weather sources.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Mukta:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(fonts/baloo-2-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(fonts/baloo-2-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Mukta';font-weight:400;font-display:swap;src:url(fonts/mukta-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Mukta';font-weight:400;font-display:swap;src:url(fonts/mukta-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Mukta';font-weight:500;font-display:swap;src:url(fonts/mukta-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Mukta';font-weight:500;font-display:swap;src:url(fonts/mukta-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Mukta';font-weight:600;font-display:swap;src:url(fonts/mukta-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Mukta';font-weight:600;font-display:swap;src:url(fonts/mukta-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
 <style>
 :root{color-scheme:light;--ground:#4f9d4a;--on:#fff;--paper:#fffaf0;--ink:#22305a;--soft:#5b6688;--line:#e6dfce;--hot:#e4572e;--cool:#2f7fd1;--rain:#3d8fe0;--sky-ink:#17305a}
 :root.night{color-scheme:dark;--ground:#182a4d;--paper:#22365f;--ink:#f1f4ff;--soft:#b4c0e2;--line:#38507f;--hot:#ff9a6b;--cool:#7db9ff;--rain:#7db9ff}
@@ -118,7 +127,9 @@ section{background:var(--paper);border-radius:26px;padding:22px clamp(16px,3vw,2
 #climSay{margin:-6px 0 12px}
 footer.wrap{color:#fff;font-size:15px;padding-bottom:36px}
 footer a{color:inherit}
-footer button{background:#fffdf7;color:#22305a;height:44px;border-radius:22px;padding:0 18px;font-weight:600;margin-bottom:12px}
+footer button{background:#fffdf7;color:#22305a;height:44px;border-radius:22px;padding:0 18px;font-weight:600}
+footer button:disabled{opacity:.65;cursor:default}
+#fresh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:12px}
 .off{color:var(--soft)}
 </style>
 <main class="wrap">
@@ -131,7 +142,7 @@ footer button{background:#fffdf7;color:#22305a;height:44px;border-radius:22px;pa
   <section><h2>The usual climate here</h2><p id="climSay"></p><svg id="clim" role="img" aria-label="Monthly average temperature and rainfall"></svg><p id="key"><span><i style="background:var(--hot)"></i>Average temperature</span><span><i style="background:var(--rain)"></i>Rainfall per month</span></p></section>
 </main>
 <footer class="wrap">
-  <button id="again">Refresh weather</button>
+  <div id="fresh"><button id="again">Refresh weather</button><span id="when" role="status"></span></div>
   <div>Data: <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://www.met.no/en">MET Norway</a> (CC BY 4.0), <a href="https://github.com/chubin/wttr.in">wttr.in</a>, Copernicus CAMS air quality through Open-Meteo, and <a href="https://power.larc.nasa.gov/">NASA POWER</a> climate normals. Place names: Open-Meteo geocoding and BigDataCloud. Realistic scene: ground, bark and snow materials from <a href="https://polyhaven.com/">Poly Haven</a> (CC0), oak leaves from <a href="https://github.com/dgreenheck/ez-tree">EZ-Tree</a> (MIT), drawn with <a href="https://threejs.org/">three.js</a>. Forecasts can be wrong; follow local warnings in severe weather.</div>
 </footer>
 
@@ -183,21 +194,22 @@ async function getJSON(url,ms=14000){
   }catch(e){throw e.name==='AbortError'?Error('Took too long'):e.name==='TypeError'?Object.assign(Error('Could not be reached'),{net:1}):e}
   finally{clearTimeout(t)}
 }
+/* keep: how many minutes an answer is used again before the source is asked anew (climate normals: 30 days) */
 const SRC=[
- {id:'om',name:'Open-Meteo',by:'Blend of national weather models',url:'https://open-meteo.com/',
+ {id:'om',keep:15,name:'Open-Meteo',by:'Blend of national weather models',url:'https://open-meteo.com/',
   api:p=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&timeformat=unixtime&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max`},
- {id:'met',name:'MET Norway',by:'Norwegian Meteorological Institute',url:'https://www.met.no/en',
+ {id:'met',keep:30,name:'MET Norway',by:'Norwegian Meteorological Institute',url:'https://www.met.no/en',
   api:p=>`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${p.lat}&lon=${p.lon}`},
- {id:'wttr',name:'wttr.in',by:'Open-source weather service',url:'https://github.com/chubin/wttr.in',
+ {id:'wttr',keep:20,name:'wttr.in',by:'Open-source weather service',url:'https://github.com/chubin/wttr.in',
   api:p=>`https://wttr.in/${p.lat},${p.lon}?format=j2`},
- {id:'air',name:'Copernicus CAMS',by:'Air quality model',
+ {id:'air',keep:60,name:'Copernicus CAMS',by:'Air quality model',
   api:p=>`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=us_aqi,pm2_5,pm10&timezone=auto`},
- {id:'nasa',name:'NASA POWER',by:'Climate normals',
+ {id:'nasa',keep:43200,name:'NASA POWER',by:'Climate normals',
   api:p=>`https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR&community=RE&longitude=${p.lon}&latitude=${p.lat}&format=JSON`}
 ];
 
 /* raw answers -> one picture of the weather */
-function blend(p,raw,err,at){
+function blend(p,raw,err,at,time={}){
   const {om,met,wttr,air,nasa}=raw;
   const tz=om?.timezone||air?.timezone||p.tz||undefined;
   const W={p,tz,at,err,now:{},hours:[],days:[],src:[]};
@@ -211,7 +223,7 @@ function blend(p,raw,err,at){
     {id:'met',t:num(md?.air_temperature),k:words(sym(m)),wt:1},
     {id:'wttr',t:num(w?.temp_C),k:words(w?.weatherDesc?.[0]?.value),wt:1.05,raw:w?.weatherDesc?.[0]?.value}
   ];
-  W.src=SRC.slice(0,3).map((s,i)=>({...s,...say[i],err:err[s.id]}));
+  W.src=SRC.slice(0,3).map((s,i)=>({...s,...say[i],err:err[s.id],age:time[s.id]?Math.round((Date.now()-time[s.id])/6e4):0}));
   const ts3=say.map(x=>x.t).filter(x=>x!==null).sort((a,b)=>a-b),n=ts3.length;
   const N=W.now;
   N.temp=n?(n%2?ts3[(n-1)/2]:(ts3[n/2-1]+ts3[n/2])/2):null;
@@ -321,7 +333,7 @@ function paint(){
   $('hours').innerHTML=W.hours.map((h,i)=>`<div><span>${i?esc(fmt(h.t,W.tz,{hour:'numeric',hour12:true})):'Now'}</span>${icon(h.k,night(h.t))}<b>${deg(h.temp)}</b><em>${h.pop!==null?(h.pop>=10?Math.round(h.pop)+'%':''):h.mm>0?(+h.mm).toFixed(1)+' mm':''}</em></div>`).join('')||'<p class="off">No hourly forecast came back.</p>';
   const lo=Math.min(...W.days.map(d=>d.min)),hi=Math.max(...W.days.map(d=>d.max)),sp=hi-lo||1;
   $('days').innerHTML=W.days.map((d,i)=>`<div><span>${dayKey(d.t,W.tz)===dayKey(t,W.tz)?'Today':esc(fmt(d.t,W.tz,{weekday:'short'}))}</span>${icon(d.k)}<span class="r">${d.pop!==null?(d.pop>=10?Math.round(d.pop)+'%':''):d.mm>.2?Math.round(d.mm)+' mm':''}</span><b>${deg(d.min)}</b><span class="bar"><i style="left:${(d.min-lo)/sp*100}%;right:${(hi-d.max)/sp*100}%"></i></span><b>${deg(d.max)}</b></div>`).join('')||'<p class="off">No daily forecast came back.</p>';
-  $('src').innerHTML=W.src.map(s=>`<div>${s.k?icon(s.k,night(t)):'<span></span>'}<span><a href="${s.url}">${esc(s.name)}</a><small>${s.t!==null?esc(s.raw||NAME[s.k]||'')+'. ':''}${esc(s.t===null?s.err||'No reading':s.by)}</small></span><span class="num">${deg(s.t)}</span></div>`).join('');
+  $('src').innerHTML=W.src.map(s=>`<div>${s.k?icon(s.k,night(t)):'<span></span>'}<span><a href="${s.url}">${esc(s.name)}</a><small>${s.t!==null?esc(s.raw||NAME[s.k]||'')+'. ':''}${esc(s.t===null?s.err||'No reading':s.by)}${s.t!==null&&s.err?esc('. '+s.err+', so this is from '+s.age+' min ago'):''}</small></span><span class="num">${deg(s.t)}</span></div>`).join('');
   const f=unit==='F'?1.8:1,gap=Math.round(n.spread*f*10)/10;
   $('agree').textContent=n.count>1?`${n.count} sources answered and are within ${gap}° of each other. The big number is their middle value.`:n.count?'Only one source answered, so there is nothing to compare it with.':'No source gave a temperature.';
   const st=sunTimes(t,p.lat,p.lon,W.tz),F=[];
@@ -359,31 +371,52 @@ function note(){
 }
 
 /* ---------- getting the weather ---------- */
-let turn=0;
-async function load(p){
+const MIN=6e4,held={
+  key:(s,p)=>'raw.'+s.id+'.'+p.lat+','+p.lon,
+  get(s,p){const x=store.get(this.key(s,p));return x&&x.d&&x.t<=Date.now()?x:null},
+  set(s,p,d){store.set(this.key(s,p),{t:Date.now(),d})},
+  tidy(){try{for(const k of Object.keys(localStorage))if(k.startsWith('haathi.raw.')){const s=SRC.find(x=>k.startsWith('haathi.raw.'+x.id+'.')),t=JSON.parse(localStorage[k]).t;if(!s||Date.now()-t>Math.max(s.keep,180)*MIN)localStorage.removeItem(k)}}catch(e){}}
+};
+const sky3=r=>r.om||r.met||r.wttr;
+let turn=0,due=0;
+/* Shows what is kept at once, then asks only the sources whose answer has grown old. force: the Refresh button. */
+async function load(p,force,quiet){
   const me=++turn;
   p={...p,lat:+(+p.lat).toFixed(3),lon:+(+p.lon).toFixed(3)};
-  $('place').textContent=p.name;$('cond').textContent='Asking the weather stations';
-  $('temp').textContent='--°';$('more').textContent=$('tip').textContent='';
-  const raw={},err={},at=Date.now();let net=0,first=true;
-  await Promise.all(SRC.map(async s=>{
-    try{raw[s.id]=await getJSON(s.api(p))}catch(e){err[s.id]=e.message;if(e.net)net++}
-    if(me!==turn)return;
-    if((raw.om||raw.met||raw.wttr)&&(first||s.id==='om'||W)){
-      try{const pend={...err};SRC.forEach(x=>{if(!raw[x.id]&&!err[x.id])pend[x.id]='Still loading'});W=blend(p,raw,pend,at);mode='live';first=false;sky=tod=null;paint();chips()}catch(e){}
-    }
+  const at=Date.now(),raw={},err={},time={},ask=[];
+  for(const s of SRC){
+    const h=held.get(s,p),age=h?at-h.t:1/0;
+    if(age<Math.max(180,s.keep)*MIN){raw[s.id]=h.d;time[s.id]=h.t}          /* up to 3 hours old: a stand-in until the new answer comes */
+    if(age>(force&&s.id!=='nasa'?1:s.keep)*MIN)ask.push(s);
+  }
+  const draw=()=>{const pend={...err};ask.forEach(x=>{if(!raw[x.id]&&!err[x.id])pend[x.id]='Still loading'});W=blend(p,raw,pend,at,time);mode='live';paint();chips()};
+  if(!quiet)sky=tod=null;
+  if(sky3(raw))draw();
+  else{$('place').textContent=p.name;$('cond').textContent='Asking the weather stations';$('temp').textContent='--°';$('more').textContent=$('tip').textContent=''}
+  $('again').disabled=ask.length>0;$('when').textContent=ask.length?'Getting new weather':'';
+  let fresh=ask.some(s=>['om','met','wttr'].includes(s.id))?0:1;
+  await Promise.all(ask.map(async s=>{
+    try{const d=await getJSON(s.api(p));held.set(s,p,d);if(me!==turn)return;raw[s.id]=d;time[s.id]=Date.now();delete err[s.id];if(['om','met','wttr'].includes(s.id))fresh++}
+    catch(e){if(me!==turn)return;err[s.id]=e.message}
+    if(sky3(raw))try{draw()}catch(e){}
   }));
   if(me!==turn)return;
-  if(raw.om||raw.met||raw.wttr){
-    W=blend(p,raw,err,at);mode='live';
-    store.set('place',p);store.set('last',W);
+  $('again').disabled=false;
+  const used=['om','met','wttr'].filter(k=>time[k]).map(k=>time[k]);
+  if(sky3(raw)){
+    W=blend(p,raw,err,at,time);mode='live';
+    if(!fresh&&at-Math.max(...used)>30*MIN){W=blend(p,raw,err,Math.max(...used),time);mode='old'}
+    store.set('place',p);
     const r=(store.get('recent')||[]).filter(x=>x.name!==p.name);r.unshift(p);store.set('recent',r.slice(0,5));
   }else{
     const old=store.get('last');
     if(old&&old.p&&old.p.name===p.name){W=old;mode='old'}
     else{W=blend(SAVED.p,SAVED.raw,SAVED.err,SAVED.at);mode='saved'}
   }
-  paint();chips();
+  if(mode==='live')store.set('last',W);
+  due=Math.min(...SRC.slice(0,4).map(s=>time[s.id]&&!err[s.id]?time[s.id]+s.keep*MIN:Date.now()+10*MIN));
+  $('when').textContent=used.length?'Newest reading fetched at '+clock(Math.max(...used))+'.':'';
+  paint();chips();held.tidy();
 }
 async function start(){
   const p=store.get('place');if(p)return load(p);
@@ -424,8 +457,8 @@ $('loc').addEventListener('click',()=>{
   },no,{timeout:12000,maximumAge:6e5});
 });
 $('unit').addEventListener('click',()=>{unit=unit==='C'?'F':'C';store.set('unit',unit);paint()});
-$('again').addEventListener('click',()=>{scrollTo({top:0,behavior:'smooth'});store.get('place')?load(store.get('place')):start()});
-setInterval(()=>{if(!document.hidden&&mode==='live'&&W&&Date.now()-W.at>12e5&&!sky&&!tod)load(W.p)},6e4);
+$('again').addEventListener('click',()=>{scrollTo({top:0,behavior:'smooth'});store.get('place')?load(store.get('place'),true):start()});
+setInterval(()=>{if(!document.hidden&&mode!=='saved'&&W&&due&&Date.now()>due)load(W.p,false,true)},6e4);
 
 /* ---------- which scene to draw ---------- */
 const SKY={
@@ -634,11 +667,12 @@ const TEX={ground_c:'tex/ground_c.webp',ground_n:'tex/ground_n.webp',mud_c:'tex/
 let real=null,view='cartoon',asked=0;
 const draw=t=>{if(view==='real'&&real){if(still)for(let i=0;i<14;i++)real.frame(20+i*.02,0,S);else real.frame(t,frame.dt,S)}else frame(t)};
 function setView(v){view=v;$('hero').classList.toggle('real',v==='real');$('vCartoon').setAttribute('aria-pressed',v!=='real');$('vReal').setAttribute('aria-pressed',v==='real');draw(clk)}
+const lib=()=>{const a=$('three-core'),b=$('three-module');if(!a||!b)return;const u=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));return u(b.textContent.replaceAll('./three.core.min.js',u(a.textContent)))};
 async function goReal(){
   const me=++asked;store.set('view','real');
   if(!real){
     const b=$('vReal');b.setAttribute('aria-busy','true');b.textContent='Loading 3D';
-    try{if(!window.HillReal)throw Error('3D code missing');real=await HillReal.create($('gl'),TEX,w<620);real.size(w,h)}
+    try{if(!window.HillReal)throw Error('3D code missing');TEX.three||=lib();real=await HillReal.create($('gl'),TEX,w<620);real.size(w,h)}
     catch(e){b.textContent='3D not available';b.disabled=true;b.setAttribute('aria-busy','false');console.warn(e);return}
     b.textContent='Realistic';b.setAttribute('aria-busy','false');
   }
